@@ -111,3 +111,15 @@ There are many other things that you might discover from the registry. We end th
 `reg query HKLM /f "password" /t REG_SZ /s`
 
 One more thing to consider before finishing this part is the scheduled tasks. You can list all scheduled tasks using schtasks /query. On a side note, you can use schtasks to create a new scheduled task using /create or run an existing scheduled task with /run.
+
+## Remediation
+
+* **AS-REP Roasting (`UF_DONT_REQUIRE_PREAUTH`) & Password Strength:**
+  * Require Kerberos pre-authentication (`UF_DONT_REQUIRE_PREAUTH` disabled) on accounts wherever possible, or strictly limit any exceptions to tightly controlled accounts with long, random, non-reusable passwords and regular rotation.
+  * Enforce strong password length/complexity policies and monitor for Kerberos AS-REP requests (`Event ID 4768` with pre-authentication type `0`) and offline cracking indicators.
+* **Privilege Management & Token Impersonation Defenses:**
+  * Audit and restrict powerful user privileges (`SeImpersonatePrivilege`, `SeAssignPrimaryTokenPrivilege`, `SeBackupPrivilege`, `SeRestorePrivilege`, `SeDebugPrivilege`) so they are granted only to legitimate administrative or service accounts that strictly require them.
+  * Apply least privilege and tiered access controls so privileged/admin accounts do not leave active sessions or tokens exposed on lower-trust or standard systems.
+* **Registry & Scheduled Task Credential Hygiene:**
+  * Do not store plaintext or recoverable credentials in the Registry (such as `Winlogon` `DefaultPassword` with `AutoAdminLogon` enabled or custom keys/scripts) or in scheduled task definitions; use managed identities/service accounts or secure secret stores instead.
+  * Restrict access to sensitive registry hives and audit unauthorized registry queries, scheduled task creation/modification (`schtasks`), and service inspection (`wmic`) alongside native enumeration commands (`net`, `whoami`, `quser`, `tasklist`).
