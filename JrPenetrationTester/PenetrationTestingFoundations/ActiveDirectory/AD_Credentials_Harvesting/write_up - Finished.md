@@ -97,3 +97,20 @@ Then, I dumped them again, but this time as a Domain Admin, as the image shows.
 
 Then we can use `psexec` and pass the admin NTLM hash to execute commands and gain a shell, then go to the Desktop to retrieve the flag.
 ![Ps Exec](psexec.png)
+
+## Remediation
+
+* **Local Administrator Hygiene & Tiered Administration:**
+  * Avoid granting domain accounts or privileged/service accounts local administrator rights on workstations, and enforce strict tiering so standard/workstation compromises cannot pivot directly to Domain Controllers.
+  * Rotate local administrator passwords regularly (e.g., using LAPS) and enforce unique local credentials across endpoints.
+* **LSASS Protection & Credential Dumping Defenses:**
+  * Enable **Credential Guard** (where supported) and **Protected Process Light (PPL)** for `lsass.exe` (`RunAsPPL`) to block unauthorized memory reads, credential caching in LSASS, and NTLM/Kerberos credential theft.
+  * Restrict `SeDebugPrivilege` and monitor access/dumps against `lsass.exe`, `SAM`, `SYSTEM`, `SECURITY`, and `NTDS.dit` via EDR/Sysmon/Windows event logging.
+* **Domain Cached Credentials (DCC2 / MS-Cache v2) & LSA Secrets:**
+  * Reduce or set `Cached logons count` (`MSCACHESCOUNT`) to `0` on sensitive servers and workstations where offline domain logons are not required, limiting cached Domain Admin/privileged hashes.
+  * Store service and scheduled task credentials securely (e.g., via Group Managed Service Accounts / gMSA) rather than in cleartext or easily recoverable LSA secrets.
+* **DPAPI Vault Hardening:**
+  * Avoid storing sensitive credentials (such as RDP, Wi-Fi, or browser/app passwords) in local DPAPI vaults on shared or multi-user systems; use dedicated secret/password management solutions and enforce strong account passwords and screen-lock timeouts.
+* **Lateral Movement & Remote Execution Controls (`SMB` / `DCE-RPC` / `PsExec`):**
+  * Restrict administrative remote access (`SMB`, `RPC`, `PsExec`/service creation) via network segmentation, host firewalls, and explicit administrative allowlists.
+  * Enforce SMB signing, monitor anomalous service creations, remote registry/SAM exports, and `secretsdump`-style replication/RPC activity, and require strong/privileged access controls around Domain Controllers.
