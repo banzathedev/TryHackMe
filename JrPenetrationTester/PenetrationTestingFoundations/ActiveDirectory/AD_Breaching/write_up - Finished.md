@@ -124,3 +124,19 @@ With that, the room is finished, though there are some techniques that were not 
 * LLMNR/NBT-NS poisoning for credential interception on the local network
 * PXE boot abuse and MDT credential extraction
 * A capstone challenge combining all breaching techniques into a single engagement
+
+
+## Remediation
+
+* **Secrets in Git History, CI/CD & Configuration Files:**
+  * Remove exposed credentials, secret keys, and default deployment passwords (`svc.jenkins` / `Jen5k1ns2025!`, `mc-webapp-s3cret-k3y`, `MegaCorp01!`) from codebases, commit history, and Jenkins job outputs/configs, then rotate all affected secrets and credentials immediately.
+  * Store secrets in a dedicated secret manager or protected CI/CD credential store rather than plaintext files or commits, and scan repositories/pipelines continuously for leaked secrets.
+* **Default Credentials, Password Reuse & Password Spraying:**
+  * Change default administrative credentials (`admin:admin` on Jenkins and default IoT/printer login credentials) immediately upon deployment and enforce strong, unique passwords avoiding password reuse across services or leaked/predictable passwords (`Trustno1`, `MegaCorp01!`).
+  * Enforce account lockout policies, rate limiting, and MFA where supported, and monitor authentication logs for password spraying and anomalous logins.
+* **LDAP Pass-Back & Cleartext Authentication:**
+  * Restrict administrative access to network devices/printers (`printer.thm.loc`) and require LDAPS (TLS) or strong mutual/SASL authentication rather than cleartext LDAP binds.
+  * Disable or audit service accounts (`svc.ldap`) when not needed, enforce least privilege, and restrict outbound LDAP/network connections from IoT/printer devices to authorized directory servers only.
+* **File-Based Coercion (`.url` / UNC Paths) & NTLMv2 Relay/Cracking:**
+  * Restrict write permissions on shared folders so untrusted users cannot drop malicious `.url` or shortcut files targeting external/attacker UNC paths (`IconFile`).
+  * Enforce SMB signing across clients and servers, block or restrict outbound SMB (port 445) to untrusted/external subnets via egress firewall rules, and require strong passwords to resist offline NTLMv2 cracking.
