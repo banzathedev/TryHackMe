@@ -84,6 +84,85 @@ after exploring and fuzing a bit more in others accesblie directories nothing wa
 
 at this point i dicided to go back to `reset.php` the password recovery flux and look for any possible exploits
 
-testing the flux i disvoery that handles link an mfa token in the same page. 
+testing the flux i discoery that handles link an mfa token in the same page. 
 
 ![password_reset](./images/reset_password.png)
+
+
+with taht in mind i make an request to reset admin password 
+
+![admin pass reset](./images/reseting_adm_pass.png)
+
+witch was succefull 
+
+![reset success](./images/admin_passs_reseted.png)
+
+this gave me access to admin dashboard into logged area 
+
+![admin dashboard](./images/admin_panel.png)
+
+remembering that `upload.php` existed, i looked for the feature 
+to explore and understand how it worked. 
+
+![upload feature](./images/upload_feature.png)
+
+the image above show us the upload feature web page 
+
+the disclaimer says that only a few formats are accepted. 
+
+![upload feature html filer](./images/accepted_client_side.png)
+
+looking into html i discover that accpeted type wore filtered on the tag accepted.
+
+it is to bypass editing the tag, so i decided to test if server had any validation at all or only client side. 
+
+edit the tag to accept .txt files and tried to upload. 
+
+![upload rejected by server](./images/server_rejection_txt.png)
+
+the server had some sort of validation cause refused my .txt file 
+as showned on image above. 
+
+but how extensive the validation is? than i tryed to upload an phtml knoingthat php based application parses an usually accpets 
+
+![validation falied](./images/phtml_accepted.png)
+
+the validation is weak an accepted the pthml file format. 
+
+this implaies that open an dor for RCE 
+
+if is possible to upload files sutch as `phtml` acces 
+the path documents/filename should trigger any code inside `phtml` 
+
+i puted thogether an dumb shell. 
+
+![shell](./images/shell_code.png)
+
+after upload the file it as possible to trigger. 
+
+i did via curl to better vizualization. 
+
+![shell curl](./images/shell_executing_via_curl.png)
+
+its also possible to reverse shell to our attack machine. 
+
+![flag](./images/flag.png)
+
+as example here is an RCE that i execute, and than use to retreive the flag. 
+
+# 3 
+
+list the CVE here in order by cvss 
+
+
+# 4 
+bussiness impac 
+
+the system was total compromised, an attacker could, access users account, access sensitive data, navigating to server ganing access
+and persistence if wanted. 
+
+Ipacts could go from millions in data an information exfiltrated an leaked, to civil liabilities and law implications (viloating, list data protection laws)
+
+#5 mitigation plan 
+
+(create an simple mitigation plan)
